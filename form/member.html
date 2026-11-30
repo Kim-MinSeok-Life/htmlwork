@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    
+</head>
+<body>
+
+    <style>
+        body{
+            width: 80%;
+        }
+        .wrap{
+            border: 1px solid;
+            width: 100%;
+            padding-left: 30px;
+        }
+        .signup{
+            list-style: none;
+            padding-left: 0;
+            padding-top: 30px;
+        }
+
+        .signup input{
+            height: 40px;
+            border-radius: 5px;
+        }
+        .signup input:nth-child(-n+5){
+            width: 80%;
+        }
+
+        .signup li:nth-child(12) input{
+            width: 25%;
+        }
+
+         .signup li:nth-child(14) input{
+            width: 25%;
+        }
+
+        .signup li:nth-child(2) {
+            position: relative;
+        }
+        .signup li:nth-child(2) > button {
+            position: absolute;
+            top: 30px;
+            left: 500px;
+            background-color: aqua;
+        }
+
+        .signup input[type="submit"]{
+            background-color: rgb(14, 187, 230);
+            color: white;
+        }
+        .signup input[type="reset"]{
+            background-color: rgba(245, 245, 33, 0.773);
+            color: white;
+        }
+
+        ul>li:nth-child(even) > input{}
+        ul>li:nth-child(even){}
+        ul>li:nth-child(odd){}
+    </style>
+<form action="login_proc.html" method="post">
+    <div class="wrap">
+        <h3>회원가입</h3>
+        <p>회원이 되어 다양한 혜택을 경험해보세요.</p>
+        <p>
+            <ul class="signup">
+                <li>아이디</li>
+                <li >
+                    <input type="text" name="id" id="id" placeholder="아이디 입력(6~20자)"> 
+                    <button>중복 확인</button>
+                </li>
+                <li>비밀번호</li>
+                <li><input type="password" name="password" id="password" placeholder="비밀번호 입력(문자, 숫자, 특수문자 포함 8~20자)"></li>
+                <li>비밀번호 확인</li>
+                <li><input type="password" name="password_check" id="password_check" placeholder="비밀번호 재입력"></li>
+                <li>이름</li>
+                <li><input type="text" name="name" id="name" placeholder="이름을 입력해주세요"></li>
+                <li>전화번호</li>
+                <li><input type="tel" name="tel" id="tel" placeholder="휴대폰 번호 입력('-' 제외 11자리 입력)"></li>
+                <li>이메일 주소</li>
+                <li>
+                    <input type="text" name="email" id="email" placeholder="이메일 주소">
+                    @ 
+                    <input type="text" name="email" id="email" placeholder="naver.com">
+                </li>
+                <li>생년월일</li>
+                <li>
+                    <input type="text" name="year" id="year" placeholder="년도">
+                    <input type="text" name="month" id="month" placeholder="월">
+                    <input type="text" name="day" id="day" placeholder="일">
+                </li>
+                <li><input type="submit" value="가입하기"> <input type="reset" value="가입취소"></li>
+            </ul>
+        </p>
+    </div>
+</form>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Contact</title>
+    <style>
+        /*
+        [화면 구조 메모]
+        body : 세로로 쌓기 (flex + column)
+          - .top     : 상단바 (제목만)
+          - .confirm : 사진 + 안내문구 + 이름. 화면 한가운데 (세로 가로 중앙정렬)
+          - .buttons : 맨 아래 버튼 2개
+        */
+        /* * { border: 1px solid red; } */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: white; /* 이 페이지만 배경이 흰색 */
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ---------- 상단바 (공통) ---------- */
+        .top {
+            background-color: #454052;
+            color: white;
+            height: 54px;
+            font-size: 21px;
+            padding: 0 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .side {
+            width: 36px;
+            text-align: center;
+        }
+
+        /* ---------- 가운데 확인 영역 ---------- */
+        /* flex:1 로 남은 높이를 다 차지하게 한 다음 그 안에서 중앙정렬 */
+        .confirm {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center; /* column이라 세로 중앙 */
+            align-items: center;     /* column이라 가로 중앙 */
+            gap: 12px;
+            text-align: center;
+            padding: 15px;
+        }
+        /* 사진 위에 경고 표시를 겹치기 : 부모 relative + 자식 absolute (html/12.html) */
+        .photo {
+            position: relative;
+        }
+        .photo > img {
+            width: 135px;
+            height: 135px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .warning {
+            position: absolute;
+            right: -8px;  /* 부모(.photo)의 오른쪽 아래 모서리 기준. 음수라 살짝 바깥으로 */
+            bottom: -8px;
+            color: #f03c24;
+            font-size: 44px;
+        }
+        .confirm > p {
+            margin: 0;
+            font-size: 14px;
+            color: #777;
+        }
+        #name {
+            font-size: 20px;
+        }
+
+        /* ---------- 하단 버튼 (공통) ---------- */
+        .buttons {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+        }
+        .buttons > button {
+            flex: 1;
+            padding: 12px 4px;
+            border: 1px solid #888;
+            border-radius: 5px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .delete {
+            background-color: #e10000;
+            color: white;
+        }
+        .cancel {
+            background-color: #b4b4b8;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <div class="side"></div>
+        <div>Delete Contact</div>
+        <div class="side"></div>
+    </div>
+
+    <div class="confirm">
+        <div class="photo" id="img"><img src="profile.svg" alt="사진"><span class="warning">⚠</span></div>
+        <p>Are you sure you want to delete<br>this contact?</p>
+        <div id="name"></div>
+    </div>
+
+    <div class="buttons">
+        <button class="delete" onclick="deleteContact()">Delete</button>
+        <button class="cancel" onclick="cancelDelete()">Cancel</button>
+    </div>
+
+    <script>
+    // 상세페이지에서 넘겨준 주소의 전달값 분해 (phonebook_proc.html 방식)
+    const url = new URL(location.href);
+    const params = new URLSearchParams(url.search);
+    console.log("name", params.get("name")); // 내용 확인 테스트용
+
+    // div#img 안에 img, span 2개가 있는데 firstElementChild는 첫번째 자식(img)만 가져온다
+    const img = document.getElementById("img").firstElementChild;
+    if (params.get("img") != null) {
+        img.src = params.get("img");
+    }
+    // 누구를 지우는지 이름 표시
+    document.getElementById("name").textContent = params.get("name");
+
+    // 삭제 : json 파일에서 실제로 지우는 건 서버가 있어야 해서 아직 못함
+    // 일단 목록으로 이동만
+    function deleteContact() {
+        location.href = "phonebook_list.html";
+    }
+
+    // 취소 : 전달받은 값을 그대로 붙여서 상세페이지로 돌아간다
+    function cancelDelete() {
+        location.href = "phonebook_detail.html" + url.search;
+    }
+    </script>
+</body>
+</html>

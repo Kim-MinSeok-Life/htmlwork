@@ -1,0 +1,50 @@
+[
+    {
+        "name": "Black, Marvin",
+        "tel": "078 8786 0987",
+        "email": "marvin@example.com",
+        "address": "USA"
+    },
+    {
+        "name": "Cooper, Kristin",
+        "tel": "077 6140 9077",
+        "email": "kristin@example.com",
+        "address": "USA"
+    },
+    {
+        "name": "Flores, Juanita",
+        "tel": "077 4252 4776",
+        "email": "juanita@example.com",
+        "address": "USA"
+    },
+    {
+        "name": "Flores, Julia",
+        "tel": "078 2181 5063",
+        "email": "julia@example.com",
+        "address": "USA"
+    },
+    {
+        "name": "Henry, Arthur",
+        "tel": "078 8502 2342",
+        "email": "arthur@example.com",
+        "address": "USA"
+    },
+    {
+        "name": "Henry, Alex",
+        "tel": "077 2247 4930",
+        "email": "alex@example.com",
+        "address": "USA"
+    },
+    {
+        "name": "Miles, Esther",
+        "tel": "077 5465 8785",
+        "email": "esther@example.com",
+        "address": "USA"
+    },
+    {
+        "name": "Nguyen, Shane",
+        "tel": "078 5432 8505",
+        "email": "shane@example.com",
+        "address": "USA"
+    }
+]

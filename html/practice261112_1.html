@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+    <style>
+
+/* 참고
+        html, body{
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .main{
+            flex: 1;
+        }
+*/
+
+        .header{
+
+        }
+
+        .nav{
+
+        }
+
+        
+        .footer {
+            background-color: yellow;
+        }
+
+        .footer > div {
+            margin: 0 auto;
+        }
+
+        .footer p{
+            margin-bottom: 0;
+        }
+    </style>
+<body>
+    <header class="header">
+        <h2>MY COMPANY</h2>
+    </header>
+    <main class="main">
+        <nav class="nav">
+            <a href="#">홈</a>
+            <a href="#">공지사항</a>
+            <a href="#">자료실</a>
+            <a href="#">고객센터</a>
+        </nav>
+        <section class="cards">
+            <h1>관리 대시보드</h1>
+            <h3>업무 현황을 확인하는 페이지 입니다</h3>
+            <article class="card">
+                <h3>회원수</h3>
+                <h2>1,250명</h2>
+                <button>상세보기</button>
+            </article>
+            <article class="card">
+                <h3>게시글</h3>
+                <h2>350건</h2>
+                <button>상세보기</button>
+            </article>
+            <article class="card">
+                <h3>문의사항</h3>
+                <h2>25건</h2>
+                <button>상세보기</button>
+            </article>
+        </section>
+        <h3>회원검색</h3>
+        <input type="text" placeholder="회원이름을 입력하세요">
+        <button>검색</button>
+    </main>
+    <footer class="footer">
+        <div>
+            <p>MY COMPANY</p>
+            <p>주소: 서울시 마포구 | 대표전화:02-123-4567</p>
+            <p>이메일:contact@mycompany.com</p>
+            <p>@2026 MY COMPANY.All Right Reserved</p>
+        </div>    
+    </footer>
+    
+    
+</body>
+</html>

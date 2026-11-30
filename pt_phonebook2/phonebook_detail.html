@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Details</title>
+    <style>
+        /*
+        [화면 구조 메모]
+        body : 세로로 쌓기 (flex + column)
+          - .top     : 상단바 (뒤로가기 / 제목 / 수정)
+          - .profile : 사진 + 이름 (세로, 가운데 정렬)
+          - .info    : 전화 / 이메일 / 주소 3줄. 1줄은 아이콘 + 글자 가로 2조각
+          - .buttons : 맨 아래 버튼 3개
+        반복되는 구간이 없어서 폼을 먼저 만들어두고 전달받은 데이터만 넣는다 (phonebook_proc.html 방식)
+        */
+        /* * { border: 1px solid red; } */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #e4e4e9;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ---------- 상단바 (공통) ---------- */
+        .top {
+            background-color: #454052;
+            color: white;
+            height: 54px;
+            font-size: 21px;
+            padding: 0 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .side {
+            width: 36px;
+            text-align: center;
+        }
+        /* 상단바 안의 버튼은 배경을 상단바랑 같은 색으로 해서 글자만 보이게 */
+        .side > button {
+            border: 0;
+            background-color: #454052;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* ---------- 사진 + 이름 ---------- */
+        .profile {
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* column일 땐 align-items가 가로 가운데 정렬 */
+            gap: 12px;
+            padding: 20px 15px 10px;
+        }
+        .profile img {
+            width: 135px;
+            height: 135px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        #name {
+            font-size: 21px;
+        }
+
+        /* ---------- 전화 / 이메일 / 주소 ---------- */
+        /* 정보 영역이 남는 높이를 다 차지 -> 버튼이 맨 아래로 밀려난다 (footer 아래로 보낼 때 .main{flex:1} 한 것과 같은 방법) */
+        .info {
+            flex: 1;
+            padding: 0 22px;
+        }
+        .info > div {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 0;
+            border-top: 1px solid #999; /* 줄마다 위쪽 선 */
+            font-size: 14px;
+        }
+        /* 마지막 줄만 아래쪽 선을 추가해야 선이 4개가 된다 */
+        .info > div:last-child {
+            border-bottom: 1px solid #999;
+        }
+        .symbol {
+            width: 22px;
+            font-size: 20px;
+            text-align: center;
+        }
+
+        /* ---------- 하단 버튼 (공통) ---------- */
+        .buttons {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+        }
+        .buttons > button {
+            flex: 1;
+            padding: 12px 4px;
+            border: 1px solid #888;
+            border-radius: 5px;
+            font-size: 15px;
+            color: white;
+            cursor: pointer;
+        }
+        .call {
+            background-color: #6452ef;
+        }
+        .message {
+            background-color: #625c71;
+        }
+        .delete {
+            background-color: #e10000;
+        }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <div class="side"><button onclick="location.href='phonebook_list.html'">&lt;</button></div>
+        <div>Contact Details</div>
+        <div class="side"><button onclick="movePage('phonebook_edit.html')">✎</button></div>
+    </div>
+
+    <!-- 폼만 먼저 구성. 내용은 아래 js에서 채운다 -->
+    <div class="profile">
+        <div id="img"><img src="profile.svg" alt="사진"></div>
+        <div id="name"></div>
+    </div>
+    <div class="info">
+        <div><span class="symbol">☎</span><span id="tel"></span></div>
+        <div><span class="symbol">✉</span><span id="email"></span></div>
+        <div><span class="symbol">⌂</span><span id="address"></span></div>
+    </div>
+
+    <div class="buttons">
+        <!-- 전화, 문자는 아직 기능이 없어서 버튼 모양만 -->
+        <button class="call">☎ Call</button>
+        <button class="message">✉ Message</button>
+        <button class="delete" onclick="movePage('phonebook_delete.html')">Delete</button>
+    </div>
+
+    <script>
+    // 웹페이지 주소입력란의 값 (phonebook_proc.html 방식)
+    console.log(location.href);
+    // 분해
+    const url = new URL(location.href);
+    console.log("파라메다(전달값)", url.search); // ?img=...&name=...&tel=... 부분
+    // 파라메다는 여러개이므로 다시 분해[파씽]
+    const params = new URLSearchParams(url.search);
+    console.log("name", params.get("name"));
+    console.log("tel", params.get("tel"));
+
+    // 데이터를 넣을 태그(객체) 얻어오기
+    const img = document.getElementById("img").firstElementChild; // div#img 의 첫번째 자식 = img 태그
+    const name = document.getElementById("name");
+    const tel = document.getElementById("tel");
+    const email = document.getElementById("email");
+    const address = document.getElementById("address");
+
+    // 전달받은 데이터를 화면에 표시
+    // img 값이 안 넘어온 경우(null)엔 html에 적어둔 기본 이미지를 그대로 둔다
+    if (params.get("img") != null) {
+        img.src = params.get("img");
+    }
+    name.textContent = params.get("name");
+    tel.textContent = "Mobile: " + params.get("tel"); // 문자열 조합
+    email.textContent = "Email: " + params.get("email");
+    address.textContent = "Address: " + params.get("address");
+
+    // 수정/삭제 페이지도 같은 사람의 데이터가 필요하다
+    // -> 지금 주소의 ? 뒷부분(url.search)을 그대로 붙여서 이동
+    function movePage(page) {
+        location.href = page + url.search;
+    }
+    </script>
+</body>
+</html>

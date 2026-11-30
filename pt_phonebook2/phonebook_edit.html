@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Contact</title>
+    <style>
+        /*
+        [화면 구조 메모]
+        Add 페이지랑 거의 같은 구조 (상단바 / form / 맨 아래 버튼)
+        다른 점
+          - 입력칸 위에 label이 있다 (아이콘 없음)
+          - 기존 값이 입력칸에 미리 들어가 있어야 한다 -> js 필요
+        */
+        /* * { border: 1px solid red; } */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #e4e4e9;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ---------- 상단바 (공통) ---------- */
+        .top {
+            background-color: #454052;
+            color: white;
+            height: 54px;
+            font-size: 21px;
+            padding: 0 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .side {
+            width: 36px;
+            text-align: center;
+        }
+        .side > button {
+            border: 0;
+            background-color: #454052;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* ---------- 입력 폼 ---------- */
+        form {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        /* 입력칸 영역이 남는 높이를 다 차지 -> 버튼이 맨 아래로 밀려난다 */
+        .fields {
+            flex: 1;
+            padding: 15px;
+        }
+        /* label은 원래 inline이라 옆으로 붙는다 -> block으로 바꿔서 줄바꿈 */
+        .fields > label {
+            display: block;
+            font-size: 13px;
+            margin: 10px 0 3px;
+        }
+        .fields > input {
+            width: 100%;
+            border: 0;
+            padding: 9px;
+            font-size: 15px;
+        }
+
+        /* ---------- 하단 버튼 (공통) ---------- */
+        .buttons {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+        }
+        .buttons > button {
+            flex: 1;
+            padding: 12px 4px;
+            border: 1px solid #888;
+            border-radius: 5px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .save {
+            background-color: #6452ef;
+            color: white;
+        }
+        .cancel {
+            background-color: #b4b4b8;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <div class="side"><button onclick="backDetail()">&lt;</button></div>
+        <div>Edit Contact</div>
+        <div class="side"></div>
+    </div>
+
+    <!-- Add 페이지와 같은 구조. 저장 처리는 아직 없고 버튼을 누르면 화면 이동만 -->
+    <form>
+        <div class="fields">
+            <!-- label의 for 와 input의 id 를 맞추면 글자를 눌러도 입력칸이 선택된다 -->
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name">
+            <label for="tel">Phone Number</label>
+            <input type="tel" id="tel" name="tel">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email">
+            <label for="address">Address</label>
+            <input type="text" id="address" name="address">
+        </div>
+        <div class="buttons">
+            <!-- Save, Cancel, 상단의 < 전부 상세 페이지로 돌아간다 -->
+            <button type="button" class="save" onclick="backDetail()">Save</button>
+            <button type="button" class="cancel" onclick="backDetail()">Cancel</button>
+        </div>
+    </form>
+
+    <script>
+    // 상세페이지에서 넘겨준 주소의 전달값 분해 (phonebook_proc.html 방식)
+    const url = new URL(location.href);
+    const params = new URLSearchParams(url.search);
+    console.log("name", params.get("name")); // 내용 확인 테스트용
+
+    // 상세페이지에선 div, span이라 textContent에 넣었는데
+    // input 같은 입력 태그는 value에 넣어야 한다 (js/7.html)
+    document.getElementById("name").value = params.get("name");
+    document.getElementById("tel").value = params.get("tel");
+    document.getElementById("email").value = params.get("email");
+    document.getElementById("address").value = params.get("address");
+
+    // 상세페이지로 돌아가기 : 처음 전달받은 값(url.search)을 그대로 붙여서 이동
+    // (값을 그대로 붙여야 돌아갔을 때 같은 사람이 나온다)
+    function backDetail() {
+        location.href = "phonebook_detail.html" + url.search;
+    }
+    </script>
+</body>
+</html>

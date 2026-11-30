@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Contact</title>
+    <style>
+        /*
+        [화면 구조 메모]
+        body : 세로로 쌓기 (flex + column)
+          - .top : 상단바
+          - form : 입력칸들(.fields) + 맨 아래 버튼(.buttons)
+        이 페이지는 반복되는 구간이 없어서 js 없이 html + css 만으로 구성
+        */
+        /* * { border: 1px solid red; } */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #e4e4e9;
+            font-family: Arial, sans-serif;
+            min-height: 100vh; /* 화면 높이만큼은 차지해야 버튼을 맨 아래로 보낼 수 있다 */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ---------- 상단바 (공통) ---------- */
+        .top {
+            background-color: #454052;
+            color: white;
+            height: 54px;
+            font-size: 21px;
+            padding: 0 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .side {
+            width: 36px;
+            text-align: center;
+        }
+
+        /* ---------- 입력 폼 ---------- */
+        /* form도 flex column으로 만들고 flex:1 로 남은 높이를 전부 차지하게 한다 */
+        form {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        /* 입력칸 영역이 남는 높이를 다 차지 -> 버튼이 맨 아래로 밀려난다 (footer 아래로 보낼 때 .main{flex:1} 한 것과 같은 방법) */
+        .fields {
+            flex: 1;
+            padding: 15px;
+        }
+        /* 입력 1줄 = 아이콘(span) + input 가로 2조각 */
+        .field {
+            display: flex;
+            align-items: center;
+            background-color: white;
+            margin-bottom: 8px;
+            padding: 5px 9px;
+        }
+        .field > span {
+            width: 28px;
+            text-align: center;
+        }
+        .field > input {
+            flex: 1;
+            border: 0;
+            padding: 8px;
+            font-size: 15px;
+        }
+
+        /* ---------- 하단 버튼 (공통) ---------- */
+        .buttons {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+        }
+        .buttons > button {
+            flex: 1; /* 버튼끼리 너비를 똑같이 나눠가짐 */
+            padding: 12px 4px;
+            border: 1px solid #888;
+            border-radius: 5px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .save {
+            background-color: #6452ef;
+            color: white;
+        }
+        .cancel {
+            background-color: #b4b4b8;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <div class="side"></div>
+        <div>Add Contact</div>
+        <div class="side"></div>
+    </div>
+
+    <!-- 입력칸은 form으로 묶어두기만 함. 저장 처리는 아직 없고 버튼을 누르면 화면 이동만 -->
+    <form>
+        <div class="fields">
+            <!-- 아이콘 이미지 대신 특수문자로 대체 -->
+            <div class="field"><span>👤</span><input type="text" name="name" placeholder="Name"></div>
+            <div class="field"><span>☎</span><input type="tel" name="tel" placeholder="Phone Number"></div>
+            <div class="field"><span>✉</span><input type="email" name="email" placeholder="Email"></div>
+            <div class="field"><span>⌂</span><input type="text" name="address" placeholder="Address"></div>
+        </div>
+        <div class="buttons">
+            <!-- form 안의 button은 기본이 submit이라 type="button"을 줘야 전송이 안 된다 -->
+            <!-- Cancel, Save 둘 다 목록 페이지로 이동 -->
+            <button type="button" class="cancel" onclick="location.href='phonebook_list.html'">Cancel</button>
+            <button type="button" class="save" onclick="location.href='phonebook_list.html'">Save</button>
+        </div>
+    </form>
+</body>
+</html>

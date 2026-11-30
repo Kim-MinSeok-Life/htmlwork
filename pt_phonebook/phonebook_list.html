@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <script>
+        xhttp = new XMLHttpRequest();
+        xhttp.open("get", "/pt_phonebook/phonebook.json");
+        xhttp.send();
+        xhttp.onload=function() {
+            data = xhttp.responseText;
+            console.log(data);
+            obj = JSON.parse(data);
+
+            const main = document.getElementByClassName("main");
+            for (let i = 0; i < obj.length; i++){
+                const name=obj[i]["name"];
+                const tel=obj[i]["tel"];
+                const pb=`<div class="wrap">
+                    <div class="pic"><img src="https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyNTEwMTlfMjkx%2FMDAxNzYwODUzNDI4OTA4.PHvtjtW2pAVAIBVeX03mDdS2qKiUG-8TOU68VyphJzEg._YC2Yl2eeuCvEv5LQb5V-45wJexJAZn7oCRV2erlP5og.JPEG%2FIMG%25A3%25DF2489.JPG&type=sc960_832" alt="사진" width="60px"></div>
+                    <div class="content"><span>${name}</span><span>${tel}</span></div>
+                    <div class="arrow"><span>&lt</span></div>
+                    </div>`
+            main.innerHTML+=pb+"<hr>"; 
+            }
+        }
+    </script>
+    <style>
+        
+    </style>
+    <header class="header">
+        <div class="header_left">왼쪽</div>
+        <div class="header_center">Contacts</div>
+        <div class="header_right">
+            <button class="add-btn">+</button>
+        </div>
+    </header>
+    <main class="main">
+
+    </main>
+</body>
+</html>

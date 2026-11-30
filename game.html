@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript 슈팅게임</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #0b1020; color: #fff; font-family: sans-serif; }
+    h1 { font-size: 24px; margin: 0; }
+    canvas { width: min(95vw, 480px); height: auto; border: 2px solid #6079a7; border-radius: 8px; background: #080c19; }
+    p { margin: 0; font-size: 14px; color: #c6d4f2; text-align: center; }
+  </style>
+</head>
+<body>
+  <h1>🚀 JavaScript 슈팅게임</h1>
+  <canvas id="game" width="480" height="600"></canvas>
+  <p>이동: 방향키 / WASD · 발사: Space · 재시작: Enter</p>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const keys = {};
+    const stars = Array.from({ length: 60 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      size: Math.random() * 2 + 1
+    }));
+
+    let player, bullets, enemies, score, lives, gameOver;
+    let shotTimer, spawnTimer, previousTime = 0;
+
+    function resetGame() {
+      player = { x: canvas.width / 2, y: canvas.height - 55, r: 18, speed: 280 };
+      bullets = [];
+      enemies = [];
+      score = 0;
+      lives = 3;
+      gameOver = false;
+      shotTimer = 0;
+      spawnTimer = 0.8;
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(event.code)) {
+        event.preventDefault();
+      }
+      keys[event.code] = true;
+      if (gameOver && event.code === 'Enter') resetGame();
+    });
+    document.addEventListener('keyup', (event) => { keys[event.code] = false; });
+    window.addEventListener('blur', () => { Object.keys(keys).forEach(key => keys[key] = false); });
+
+    function spawnEnemy() {
+      const r = 14 + Math.random() * 12;
+      enemies.push({ x: r + Math.random() * (canvas.width - r * 2), y: -r, r, speed: 80 + Math.random() * 85 + score * 0.4 });
+    }
+
+    function collide(a, b) {
+      const dx = a.x - b.x;
+      const dy = a.y - b.y;
+      return dx * dx + dy * dy < (a.r + b.r) ** 2;
+    }
+
+    function update(dt) {
+      if (gameOver) return;
+
+      let dx = 0, dy = 0;
+      if (keys.ArrowLeft || keys.KeyA) dx--;
+      if (keys.ArrowRight || keys.KeyD) dx++;
+      if (keys.ArrowUp || keys.KeyW) dy--;
+      if (keys.ArrowDown || keys.KeyS) dy++;
+      const length = Math.hypot(dx, dy) || 1;
+      player.x += (dx / length) * player.speed * dt;
+      player.y += (dy / length) * player.speed * dt;
+      player.x = Math.max(player.r, Math.min(canvas.width - player.r, player.x));
+      player.y = Math.max(canvas.height * 0.55, Math.min(canvas.height - player.r, player.y));
+
+      shotTimer -= dt;
+      if (keys.Space && shotTimer <= 0) {
+        bullets.push({ x: player.x, y: player.y - player.r, r: 4, speed: 460 });
+        shotTimer = 0.18;
+      }
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnEnemy();
+        spawnTimer = Math.max(0.28, 0.8 - score * 0.008);
+      }
+
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        bullets[i].y -= bullets[i].speed * dt;
+        if (bullets[i].y < -10) bullets.splice(i, 1);
+      }
+
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const enemy = enemies[i];
+        enemy.y += enemy.speed * dt;
+        let removed = false;
+
+        for (let j = bullets.length - 1; j >= 0; j--) {
+          if (collide(enemy, bullets[j])) {
+            bullets.splice(j, 1);
+            enemies.splice(i, 1);
+            score += 10;
+            removed = true;
+            break;
+          }
+        }
+        if (removed) continue;
+
+        if (collide(enemy, player) || enemy.y - enemy.r > canvas.height) {
+          enemies.splice(i, 1);
+          lives--;
+          if (lives <= 0) gameOver = true;
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#c0d9ff';
+      for (const star of stars) ctx.fillRect(star.x, star.y, star.size, star.size);
+
+      // 플레이어 우주선
+      ctx.fillStyle = '#51e6be';
+      ctx.beginPath();
+      ctx.moveTo(player.x, player.y - player.r);
+      ctx.lineTo(player.x - player.r, player.y + player.r);
+      ctx.lineTo(player.x + player.r, player.y + player.r);
+      ctx.closePath();
+      ctx.fill();
+
+      // 총알
+      ctx.fillStyle = '#ffe470';
+      for (const bullet of bullets) {
+        ctx.beginPath();
+        ctx.arc(bullet.x, bullet.y, bullet.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 적
+      ctx.fillStyle = '#ff6d84';
+      for (const enemy of enemies) {
+        ctx.beginPath();
+        ctx.arc(enemy.x, enemy.y, enemy.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'left';
+      ctx.fillText(`점수: ${score}`, 15, 30);
+      ctx.textAlign = 'right';
+      ctx.fillText(`체력: ${lives}`, canvas.width - 15, 30);
+
+      if (gameOver) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 38px sans-serif';
+        ctx.fillText('GAME OVER', canvas.width / 2, 270);
+        ctx.font = '20px sans-serif';
+        ctx.fillText(`최종 점수: ${score}`, canvas.width / 2, 310);
+        ctx.fillText('Enter를 눌러 재시작', canvas.width / 2, 350);
+      }
+    }
+
+    function gameLoop(time) {
+      const dt = Math.min((time - previousTime) / 1000, 0.05);
+      previousTime = time;
+      update(dt);
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    resetGame();
+    requestAnimationFrame(gameLoop);
+  </script>
+</body>
+</html>

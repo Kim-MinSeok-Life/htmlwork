@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacts</title>
+    <style>
+        /*
+        [화면 구조 메모] Figma에서 frame 나누듯이 생각하기
+        body : 세로로 쌓기 (flex + column)
+          - .top    : 상단바. 왼쪽 / 제목 / 오른쪽 3조각 -> space-between
+          - .search : 검색창
+          - .layout : 가로 2조각 (#list 연락처 목록 / #alphabet A~Z)
+
+        연락처 1줄(.wrap)은 수업 때 만든 phonebooklist.html 그대로
+          - .pic(사진) / .content(이름,전화번호) / .arrow(화살표) 3조각
+        */
+
+        /* 구조가 헷갈리면 아래 주석을 풀어서 빨간 테두리로 확인 (수업 때 쓰던 방법) */
+        /* * { border: 1px solid red; } */
+
+        /* padding, border를 width 안에 포함시켜서 계산하기 편하게 */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0; /* body 기본 여백 제거 */
+            background-color: #e4e4e9;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ---------- 상단바 (5개 페이지 공통) ---------- */
+        .top {
+            background-color: #454052;
+            color: white;
+            height: 54px;
+            font-size: 21px;
+            padding: 0 10px;
+            display: flex;
+            justify-content: space-between; /* 양끝 + 가운데로 벌리기 */
+            align-items: center;            /* 세로 중앙 */
+        }
+        /* 왼쪽, 오른쪽 칸 너비를 똑같이 줘야 제목이 정확히 가운데로 온다 */
+        .side {
+            width: 36px;
+            text-align: center;
+        }
+        .add-btn {
+            width: 29px;
+            height: 29px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%; /* 50%면 원 */
+            background-color: #9747ff;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        /* ---------- 검색창 ---------- */
+        .search {
+            padding: 12px 12px 5px;
+        }
+        .search > input {
+            width: 100%;
+            padding: 8px;
+            border: 0;
+        }
+
+        /* ---------- 목록 + 알파벳 ---------- */
+        .layout {
+            display: flex;
+            align-items: flex-start; /* 위쪽 기준으로 정렬 */
+            padding: 0 5px 12px 12px;
+        }
+        #list {
+            flex: 1; /* 알파벳 칸을 뺀 나머지 너비를 전부 차지 */
+        }
+        /* A, B, C ... 그룹 제목 */
+        .group {
+            font-size: 12px;
+            margin: 8px 0 4px;
+        }
+
+        /* 연락처 1줄 : 수업 때 만든 wrap / pic / content / arrow */
+        .wrap {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: white;
+            border-bottom: 1px solid #aaa;
+            padding: 8px;
+            cursor: pointer; /* 클릭되는 줄이라 손가락 모양 */
+        }
+        .pic > img {
+            width: 43px;
+            height: 43px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        /* 이름, 전화번호는 span 2개를 세로로 (column) */
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+            padding-left: 10px;
+        }
+        .content > span {
+            font-size: 15px;
+        }
+        .content > .tel {
+            color: #777;
+            font-size: 12px;
+        }
+        .arrow {
+            width: 18px;
+            text-align: center;
+        }
+
+        /* 오른쪽 A~Z : span을 세로로 쌓기 */
+        #alphabet {
+            width: 20px;
+            padding-top: 10px;
+            text-align: center;
+            font-size: 11px;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+        }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <div class="side"></div>
+        <div>Contacts</div>
+        <div class="side">
+            <button class="add-btn" onclick="location.href='phonebook_add.html'">+</button>
+        </div>
+    </div>
+
+    <div class="search">
+        <input type="text" placeholder="Search">
+    </div>
+
+    <div class="layout">
+        <div id="list"></div>
+        <div id="alphabet"></div>
+    </div>
+
+    <script>
+    // 데이터를 준비(json - XMLHttpRequest 객체 활용) : phonebooklist_for_json.html 방식
+    xhttp = new XMLHttpRequest();
+    xhttp.open("get", "phonebook.json"); // 같은 폴더라서 파일명만 적음
+    xhttp.send();
+    xhttp.onload = function() {
+        data = xhttp.responseText; // 수신데이터(json) - 아직은 그냥 문자열
+        console.log(data);
+        // 수신데이터를 객체(배열)로 변경
+        obj = JSON.parse(data);
+        console.log(obj);
+
+        // 수업 땐 body에 바로 넣었는데 여긴 상단바, 검색창이 있어서 #list 안에만 넣는다
+        const list = document.getElementById("list");
+        let previous = ""; // 바로 앞사람 이름의 첫 글자
+
+        // 연락처 1줄(wrap)을 데이터 개수만큼 반복
+        for (let i = 0; i < obj.length; i++) {
+            const name = obj[i]["name"];
+            const tel = obj[i]["tel"];
+            const email = obj[i]["email"];
+            const address = obj[i]["address"];
+            console.log(name, tel); // 내용 확인 테스트용
+
+            // 이름 첫 글자가 앞사람이랑 다르면 그룹 제목(B, C, F..)을 한 번 넣는다
+            // json이 이름순으로 정리되어 있어서 가능한 방법
+            const first = name[0];
+            if (first != previous) {
+                list.innerHTML += `<div class="group">${first}</div>`;
+                previous = first;
+            }
+
+            // 백쿼터 문자열 안에 ${변수}로 값만 바꿔가며 1줄을 만든다
+            // 클릭하면 상세페이지로 이동하면서 ?이름=값&이름=값 으로 데이터 전달 (phonebooklist_for_xml.html 방식)
+            const pb = `<div class="wrap" onclick="location.href='phonebook_detail.html?img=profile.svg&name=${name}&tel=${tel}&email=${email}&address=${address}'">
+                <div class="pic"><img src="profile.svg" alt="사진"></div>
+                <div class="content"><span>${name}</span><span class="tel">${tel}</span></div>
+                <div class="arrow"><span>&gt;</span></div>
+                </div>`;
+            list.innerHTML += pb;
+        }
+    }
+
+    // 오른쪽 A~Z 도 같은 모양이 26번 반복이라 반복문으로 (지금은 표시만)
+    // 문자열도 배열처럼 [i]로 한 글자씩 꺼낼 수 있다
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const alphabet = document.getElementById("alphabet");
+    for (let i = 0; i < letters.length; i++) {
+        alphabet.innerHTML += `<span>${letters[i]}</span>`;
+    }
+    </script>
+</body>
+</html>
